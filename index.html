@@ -52,7 +52,7 @@ body{font-family:'Noto Sans JP',sans-serif;background:#faeef2;color:#1a1a1a;min-
 .vshow{font-size:24px;font-weight:700;text-align:center;color:#c14d77;margin:10px 0 4px}
 .judge{font-size:14px;font-weight:700;text-align:center;min-height:44px;line-height:1.9}
 .judge .ok{color:#4ba05e}
-/* per-item record compare (きのう vs きょう panels) */
+/* per-item record compare (昨日 vs 今日 panels) */
 .cmp2{display:flex;gap:8px;margin:12px 0}
 .panel{flex:1;border-radius:14px;border:2px solid #f0cddb;background:#fff;overflow:hidden}
 .panel .phead{text-align:center;font-size:13px;font-weight:700;padding:7px;background:#fbe9f0;color:#c14d77}
@@ -63,7 +63,7 @@ body{font-family:'Noto Sans JP',sans-serif;background:#faeef2;color:#1a1a1a;min-
 .prow .pico{font-size:17px;letter-spacing:1px}
 .pcap{text-align:center;font-size:11.5px;font-weight:700;color:#777;margin-top:7px;line-height:1.5}
 .cmpmsg{font-size:13.5px;font-weight:700;text-align:center;color:#777;min-height:44px;line-height:1.8}
-/* 1-week strip (うんちの きろく) */
+/* 1-week strip (うんちの記録) */
 .week{display:flex;gap:4px;margin:12px 0 8px}
 .day{flex:1;min-width:0;background:#fff;border:2px solid #f0cddb;border-radius:10px;padding:8px 2px;text-align:center}
 .day.miss{background:#fff8dc;border-color:#e0a92e}
@@ -76,8 +76,10 @@ body{font-family:'Noto Sans JP',sans-serif;background:#faeef2;color:#1a1a1a;min-
 /* insight */
 .signcard{background:#fff8dc;border:2px solid #e0a92e;border-radius:14px;padding:13px;text-align:center;font-size:14px;font-weight:700;color:#8a6208;line-height:2;margin-bottom:12px}
 .insight{background:#fbe9f0;border-radius:14px;padding:15px;text-align:center;font-size:15px;font-weight:700;color:#a83a63;line-height:2}
-/* multi-select cards (かお impressions / おせわ) */
+/* multi-select cards (顔の感想 / お世話 / 仮説) */
 .caregrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.caregrid.one{grid-template-columns:1fr}
+.caregrid.one .care{padding:10px 12px}
 .care{border-radius:12px;padding:12px 8px;text-align:center;cursor:pointer;background:#fff;border:2px solid #f0cddb;transition:.15s}
 .care:active{transform:scale(.96)}
 .care .cico{font-size:26px;display:block;margin-bottom:4px}
@@ -97,8 +99,9 @@ body{font-family:'Noto Sans JP',sans-serif;background:#faeef2;color:#1a1a1a;min-
 .blank.filled{border-bottom-color:#d4608a;background:#fbdce9;border-radius:6px}
 .opts{margin-bottom:9px}
 .opts .ol{font-size:11.5px;font-weight:700;color:#888;margin-bottom:5px}
-.optrow{display:flex;gap:8px}
-.optrow .btn{flex:1;font-size:13px;padding:11px 6px}
+/* 2択は必ず同じ大きさに（文の長さで差が出ないようgrid+固定高） */
+.optrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.optrow .btn{font-size:13px;padding:8px 6px;min-height:56px;display:flex;align-items:center;justify-content:center;margin-top:0}
 .hint{font-size:13px;text-align:center;color:#777;min-height:24px;line-height:1.7}
 .center{text-align:center;padding:8px 0}
 .face{font-size:46px;text-align:center;margin:10px 0}
@@ -121,62 +124,61 @@ body{font-family:'Noto Sans JP',sans-serif;background:#faeef2;color:#1a1a1a;min-
 <script>
 /* ============ config ============ */
 var CFG={
-  patientName:"〇〇さん",
   observations:[
-    {id:"face", ico:"😊", label:"かお・ひょうじょうを みる", type:"face"},
-    {id:"meal", ico:"🍚", label:"ごはんを たべているか", type:"record"},
-    {id:"stool",ico:"💩", label:"うんちは でているか", type:"record"},
-    {id:"water",ico:"💧", label:"おみずを のんでいるか", type:"record"},
-    {id:"sleep",ico:"😴", label:"ねむれているか", type:"record"},
-    {id:"temp", ico:"🌡", label:"たいおんを はかる", type:"vital"},
-    {id:"spo2", ico:"💨", label:"さんそ（SpO2）を はかる", type:"vital"}
+    {id:"face", ico:"😊", label:"顔・表情を見る", type:"face"},
+    {id:"meal", ico:"🍚", label:"ごはんを食べているか", type:"record"},
+    {id:"stool",ico:"💩", label:"うんちは出ているか", type:"record"},
+    {id:"water",ico:"💧", label:"お水を飲んでいるか", type:"record"},
+    {id:"sleep",ico:"😴", label:"眠れているか", type:"record"},
+    {id:"temp", ico:"🌡", label:"体温を測る", type:"vital"},
+    {id:"spo2", ico:"💨", label:"酸素（SpO2）を測る", type:"vital"}
   ],
-  /* per-item compare: きのう/きょう panels drawn with emoji rows (絵で見せる) */
+  /* per-item compare: 昨日/今日 panels drawn with emoji rows */
   records:{
     meal:{ico:"🍚",nm:"ごはん",diff:true,
-      y:[["あさ","🍚🍚🍚"],["ひる","🍚🍚🍚"],["よる","🍚🍚🍚"]], ycap:"ぜんぶ たべた",
-      t:[["あさ","🍚⚪⚪"],["ひる","🍚⚪⚪"],["よる","⚪⚪⚪"]], tcap:"すこししか たべてない",
-      found:"きのうは ぜんぶ たべてたのに、<br>きょうは すこしだけ…！"},
+      y:[["朝","🍚🍚🍚"],["昼","🍚🍚🍚"],["夜","🍚🍚🍚"]], ycap:"全部食べた",
+      t:[["朝","🍚⚪⚪"],["昼","🍚⚪⚪"],["夜","⚪⚪⚪"]], tcap:"少ししか食べてない",
+      found:"昨日は全部食べてたのに、<br>今日は少しだけ…！"},
     stool:{ico:"💩",nm:"うんち",diff:true,
-      week:[["6日まえ","💩"],["5日まえ","💩"],["4日まえ","💩"],["3日まえ","💩"],["おととい","❌"],["きのう","❌"],["きょう","❌"]],
-      q:"うんちが でていない日は、<br>なん日 つづいてる？",
+      week:[["6日前","💩"],["5日前","💩"],["4日前","💩"],["3日前","💩"],["おととい","❌"],["昨日","❌"],["今日","❌"]],
+      q:"うんちが出ていない日は、<br>何日続いてる？",
       answer:3,
-      qhint:"あれ？ ❌の日を ゆびで かぞえてみよう",
-      found:"うんちが <b>3日</b> でていない！<br>いつもは まいにち でてるのに…"},
-    water:{ico:"💧",nm:"おみず",diff:false,
-      y:[["あさ","🥤"],["ひる","🥤"],["よる","🥤"]], ycap:"のんでいる",
-      t:[["あさ","🥤"],["ひる","🥤"],["よる","🥤"]], tcap:"のんでいる"},
-    sleep:{ico:"😴",nm:"ねむり",diff:false,
-      y:[["よる","😴💤"]], ycap:"ぐっすり ねむれた",
-      t:[["よる","😴💤"]], tcap:"ぐっすり ねむれた"}
+      qhint:"あれ？ ❌の日を指で数えてみよう",
+      found:"うんちが<b>3日</b>出ていない！<br>いつもは毎日出てるのに…"},
+    water:{ico:"💧",nm:"お水",diff:false,
+      y:[["朝","🥤"],["昼","🥤"],["夜","🥤"]], ycap:"飲んでいる",
+      t:[["朝","🥤"],["昼","🥤"],["夜","🥤"]], tcap:"飲んでいる"},
+    sleep:{ico:"😴",nm:"眠り",diff:false,
+      y:[["夜","😴💤"]], ycap:"ぐっすり眠れた",
+      t:[["夜","😴💤"]], tcap:"ぐっすり眠れた"}
   },
-  /* vitals: measured for real, then the child judges the number (きのうと比較しない) */
+  /* vitals: measured for real, then the child judges the number */
   vitals:{
-    temp:{ico:"🌡",nm:"たいおん",unit:"℃",step:"0.1",ex:"36.5",plaus:[34,42],thr:37.5,
-      device:"ほんものの たいおんけいで はかってみよう！",
-      hi:{label:"🔥 ねつが ある（37.5℃ いじょう）",msg:"ねつが あるみたい。<br>せんせいにも おしえて あげよう"},
-      lo:{label:"😊 ねつは ない（37.5℃ みまん）",msg:"そう、ねつは ないね！"},
-      hint:"はかった かずは 37.5 より おおきいかな？ ちいさいかな？"},
-    spo2:{ico:"💨",nm:"さんそ",unit:"%",step:"1",ex:"98",plaus:[70,100],thr:94,
-      device:"ほんものの SpO2モニタを ゆびに つけて はかってみよう！",
-      hi:{label:"😊 さんそは だいじょうぶ（94% いじょう）",msg:"そう、さんそは だいじょうぶ！"},
-      lo:{label:"⚠️ さんそが ひくい（94% みまん）",msg:"さんそが ひくいみたい。<br>せんせいにも おしえて あげよう"},
-      hint:"はかった かずは 94 より おおきいかな？ ちいさいかな？"}
+    temp:{ico:"🌡",nm:"体温",unit:"℃",step:"0.1",ex:"36.5",plaus:[34,42],thr:37.5,
+      device:"本物の体温計で測ってみよう！",
+      hi:{label:"🔥 熱がある（37.5℃以上）",msg:"熱があるみたい。<br>先生にも教えてあげよう"},
+      lo:{label:"😊 熱はない（37.5℃未満）",msg:"そう、熱はないね！"},
+      hint:"測った数は 37.5 より大きいかな？ 小さいかな？"},
+    spo2:{ico:"💨",nm:"酸素",unit:"%",step:"1",ex:"98",plaus:[70,100],thr:94,
+      device:"本物のSpO2モニタを指につけて測ってみよう！",
+      hi:{label:"😊 酸素は大丈夫（94%以上）",msg:"そう、酸素は大丈夫！"},
+      lo:{label:"⚠️ 酸素が低い（94%未満）",msg:"酸素が低いみたい。<br>先生にも教えてあげよう"},
+      hint:"測った数は 94 より大きいかな？ 小さいかな？"}
   },
   faces:[
-    {id:"genki",   ico:"😊", label:"げんきそう"},
-    {id:"warui",   ico:"😟", label:"ちょうしが わるそう"},
-    {id:"kanashii",ico:"😢", label:"かなしそう"},
-    {id:"itai",    ico:"😣", label:"いたそう"},
-    {id:"tsukare", ico:"😮‍💨", label:"つかれてそう"}
+    {id:"genki",   ico:"😊", label:"元気そう"},
+    {id:"warui",   ico:"😟", label:"調子が悪そう"},
+    {id:"kanashii",ico:"😢", label:"悲しそう"},
+    {id:"itai",    ico:"😣", label:"痛そう"},
+    {id:"tsukare", ico:"😮‍💨", label:"疲れてそう"}
   ],
   cares:[
-    {id:"warm",   ico:"♨️", label:"おなかを あたためる（タオル）", real:"あたたかい タオルを おなかに のせよう"},
-    {id:"sit",    ico:"🛏", label:"からだを おこすのを てつだう", real:"クッションで せなかを ささえよう"},
-    {id:"water",  ico:"💧", label:"おみずを すすめる", real:"コップで ひとくち のんでもらおう"},
-    {id:"walk",   ico:"🚶", label:"いっしょに すこし あるく", real:"てを ひいて すこし あるこう"},
-    {id:"voice",  ico:"🗣", label:"「だいじょうぶですよ」と こえを かける", real:"やさしく こえを かけよう"},
-    {id:"consult",ico:"👨‍⚕️", label:"せんせいに そうだんする", real:"「うんちが でなくて くるしそうです」と ほうこくしよう"}
+    {id:"warm",   ico:"♨️", label:"おなかを温める（タオル）", real:"温かいタオルをおなかにのせよう"},
+    {id:"sit",    ico:"🛏", label:"体を起こすのを手伝う", real:"クッションで背中を支えよう"},
+    {id:"water",  ico:"💧", label:"お水をすすめる", real:"コップで一口飲んでもらおう"},
+    {id:"walk",   ico:"🚶", label:"一緒に少し歩く", real:"手を引いて少し歩こう"},
+    {id:"voice",  ico:"🗣", label:"「大丈夫ですよ」と声をかける", real:"優しく声をかけよう"},
+    {id:"consult",ico:"👨‍⚕️", label:"先生に相談する", real:"「うんちが出なくて苦しそうです」と報告しよう"}
   ]
 };
 
@@ -191,7 +193,7 @@ var rec={a:null,b:null,c:null,d:null,e:null}; /* fill-in-the-blank answers */
 var curVital=null,curCmp=null;
 var SC=document.getElementById('screen'),FT=document.getElementById('footer'),PH=document.getElementById('ph');
 
-function pn(){return CFG.patientName||"〇〇さん";}
+function pn(){return "患者さん";} /* 呼び方はアプリ全体で「患者さん」に統一 */
 function obsById(id){return CFG.observations.filter(function(o){return o.id===id;})[0];}
 function mkbtn(label,fn,primary){var b=document.createElement('button');b.className='btn'+(primary?' primary':'');b.innerHTML=label;b.onclick=fn;return b;}
 function signCount(){return (signs.meal?1:0)+(signs.stool?1:0);}
@@ -215,15 +217,9 @@ function title(){
   PH.textContent="";
   SC.innerHTML='<div class="center" style="padding:26px 0 6px"><div style="font-size:54px">🔍</div>'
     +'<p class="big" style="margin:10px 0 8px;color:#c14d77">サインさがし</p>'
-    +'<p class="sub">かんじゃさんの からだの サインを みつけて、<br>らくに してあげよう！</p></div>'
-    +'<div class="namebox"><label>かんじゃさんの なまえ（うんえいが いれる）</label>'
-    +'<input id="pname" type="text" value="'+pn()+'"></div>';
+    +'<p class="sub">患者さんの体のサインを見つけて、<br>楽にしてあげよう！</p></div>';
   FT.innerHTML="";
-  FT.appendChild(mkbtn("かんごし スタート！",function(){
-    var v=document.getElementById('pname').value.trim();
-    if(v)CFG.patientName=v;
-    go('observe');
-  },true));
+  FT.appendChild(mkbtn("看護師スタート！",function(){go('observe');},true));
 }
 
 /* ============ 画面1: observation hub ============ */
@@ -232,30 +228,31 @@ function obsCheckLabel(o){
   if(o.type==="vital"){
     var v=vitVals[o.id],j=vitJudge[o.id],vd=CFG.vitals[o.id];
     if(v==null)return "";
-    var word=(o.id==="temp")?(j==="hi"?"ねつあり":"ねつなし"):(j==="hi"?"だいじょうぶ":"ひくい");
+    var word=(o.id==="temp")?(j==="hi"?"熱あり":"熱なし"):(j==="hi"?"大丈夫":"低い");
     return "✓ "+v+vd.unit+"・"+word;
   }
   if(o.type==="record"){
     if(signs[o.id])return "🔎 サイン！";
-    return "✓ いつもどおり";
+    return "✓ いつも通り";
   }
-  return "✓ みた";
+  return "✓ 見た";
 }
 function observe(){
-  PH.textContent="1 / 6 ・ かんさつ";
+  PH.textContent="1 / 6 ・ 観察";
   var bothVitalsOk=(vitJudge.temp==="lo"&&vitJudge.spo2==="hi");
-  SC.innerHTML='<p class="lead">'+pn()+'は「きょうは だるいのよね…」</p>'
-    +'<p class="sub">'+pn()+'の ようすを かんさつしよう。<br>なにを かくにんする？</p>'
+  SC.innerHTML='<p class="lead">'+pn()+'は「今日はだるいのよね…」</p>'
+    +'<p class="sub">'+pn()+'の様子を観察しよう。<br>何を確認する？</p>'
     +'<div class="obsgrid">'
     +CFG.observations.map(function(o){
       var cls='obs'+(obsDone[o.id]?(signs[o.id]?' sign':' done'):'');
       return '<div class="'+cls+'" data-id="'+o.id+'"><span class="oico">'+o.ico+'</span>'
         +'<span class="onm">'+o.label+'</span><div class="ochk">'+obsCheckLabel(o)+'</div></div>';
     }).join('')+'</div>'
-    +(signCount()>0?'<div class="signct">🔎 みつけた サイン：'+signCount()+' / 2</div>':'')
-    +(bothVitalsOk&&signCount()<2?'<p class="note">ねつも さんそも だいじょうぶ。<br>…じゃあ、なにが ちがうんだろう？</p>':'');
+    +(signCount()>0?'<div class="signct">🔎 見つけたサイン：'+[signs.meal?'ごはん':null,signs.stool?'うんち':null].filter(Boolean).join('・')+'</div>':'')
+    +(bothVitalsOk&&signCount()===0?'<p class="note">熱も酸素も大丈夫。<br>…じゃあ、何が違うんだろう？</p>':'');
   FT.innerHTML="";
-  if(signCount()>=2)FT.appendChild(mkbtn("サインが そろった！",function(){go('insight');},true));
+  /* いつ考えはじめるかは子どもが決める（2つそろったら強制終了、はしない） */
+  if(signCount()>=1)FT.appendChild(mkbtn(pn()+'がだるい理由を考える',function(){go('insight');},true));
   Array.prototype.forEach.call(document.querySelectorAll('.obs'),function(el){
     el.onclick=function(){
       var o=obsById(el.dataset.id);
@@ -266,12 +263,12 @@ function observe(){
   });
 }
 
-/* ============ かお: real look → pick impressions (正解なし・複数OK) ============ */
+/* ============ 顔: real look → pick impressions (正解なし・複数OK) ============ */
 function facePick(){
-  PH.textContent="1 / 6 ・ かんさつ";
-  SC.innerHTML='<p class="lead">😊 かお・ひょうじょう</p>'
-    +realBanner(pn()+'の かおを よーく みてみよう')
-    +'<p class="sub">みて、どう おもった？（いくつでも えらんでいい）</p>'
+  PH.textContent="1 / 6 ・ 観察";
+  SC.innerHTML='<p class="lead">😊 顔・表情</p>'
+    +realBanner(pn()+'の顔をよーく見てみよう')
+    +'<p class="sub">見て、どう思った？（いくつでも選んでいい）</p>'
     +'<div class="caregrid">'
     +CFG.faces.map(function(f){
       return '<div class="care'+(faceSel[f.id]?' sel':'')+'" data-id="'+f.id+'"><span class="cico">'+f.ico+'</span><span class="cnm">'+f.label+'</span></div>';
@@ -292,11 +289,11 @@ function facePick(){
 function renderFaceFooter(){
   FT.innerHTML="";
   if(Object.keys(faceSel).length>0){
-    FT.appendChild(mkbtn("これに した！",function(){
+    FT.appendChild(mkbtn("これにした！",function(){
       obsDone.face=true;saveHere();
-      document.getElementById('fmsg').textContent="そう かんじたんだね。かおを みて かんじたことも、だいじな サインだよ";
+      document.getElementById('fmsg').textContent="そう感じたんだね。顔を見て感じたことも、大事なサインだよ";
       FT.innerHTML="";
-      FT.appendChild(mkbtn("かんさつに もどる",function(){go('observe');},true));
+      FT.appendChild(mkbtn("観察に戻る",function(){go('observe');},true));
     },true));
   }
 }
@@ -304,24 +301,24 @@ function renderFaceFooter(){
 /* ============ バイタル: 実測 → 数字を入力 → 子どもが判定を選ぶ ============ */
 function vital(){
   var vd=CFG.vitals[curVital];
-  PH.textContent="2 / 6 ・ そくてい";
+  PH.textContent="2 / 6 ・ 測定";
   SC.innerHTML='<p class="lead">'+vd.ico+' '+vd.nm+'</p>'
     +realBanner(vd.device)
-    +'<p class="sub">はかった かずを いれてね</p>'
+    +'<p class="sub">測った数を入れてね</p>'
     +'<div class="vitrow"><input id="vin" type="number" inputmode="decimal" step="'+vd.step+'" placeholder="'+vd.ex+'"><span class="unit">'+vd.unit+'</span></div>'
     +'<p class="judge" id="vj"></p>';
   FT.innerHTML="";
-  FT.appendChild(mkbtn("けってい",function(){askJudge(vd);},true));
+  FT.appendChild(mkbtn("決定",function(){askJudge(vd);},true));
 }
 function askJudge(vd){
   var el=document.getElementById('vin'),v=parseFloat(el.value),vj=document.getElementById('vj');
-  if(isNaN(v)){vj.textContent="かずを いれてね";return;}
-  if(v<vd.plaus[0]||v>vd.plaus[1]){vj.textContent="あれ？ ふしぎな かずだ。もういちど はかってみよう";el.value="";return;}
+  if(isNaN(v)){vj.textContent="数を入れてね";return;}
+  if(v<vd.plaus[0]||v>vd.plaus[1]){vj.textContent="あれ？ 不思議な数だ。もう一度測ってみよう";el.value="";return;}
   vitVals[curVital]=v;saveHere();
   /* the child reads the number and judges it (アプリは答えを先に言わない) */
   SC.innerHTML='<p class="lead">'+vd.ico+' '+vd.nm+'</p>'
     +'<div class="vshow">'+v+vd.unit+'</div>'
-    +'<p class="sub">はかった かずは… どっちかな？</p>'
+    +'<p class="sub">測った数は… どっちかな？</p>'
     +'<p class="judge" id="vj"></p>';
   FT.innerHTML="";
   var isHi=(v>=vd.thr);
@@ -330,43 +327,42 @@ function askJudge(vd){
 }
 function pickJudge(vd,choice,correct){
   var vj=document.getElementById('vj');
-  if(!correct){vj.innerHTML="うーん、もういちど かずを みてみよう。<br>"+vd.hint;return;}
+  if(!correct){vj.innerHTML="うーん、もう一度数を見てみよう。<br>"+vd.hint;return;}
   vitJudge[curVital]=choice;obsDone[curVital]=true;saveHere();
   vj.innerHTML='<span class="ok">'+(choice==='hi'?vd.hi.msg:vd.lo.msg)+'</span>';
   FT.innerHTML="";
-  FT.appendChild(mkbtn("かんさつに もどる",function(){go('observe');},true));
+  FT.appendChild(mkbtn("観察に戻る",function(){go('observe');},true));
 }
 
-/* ============ きろくくらべ: 1こうもくずつ・絵でくらべる ============ */
+/* ============ 記録くらべ: 1項目ずつ・絵で比べる ============ */
 function panelHTML(cls,head,rows,cap){
   return '<div class="panel '+cls+'"><div class="phead">'+head+'</div><div class="pbody">'
     +rows.map(function(r){return '<div class="prow"><span class="plbl">'+r[0]+'</span><span class="pico">'+r[1]+'</span></div>';}).join('')
     +'<div class="pcap">'+cap+'</div></div></div>';
 }
 function weekHTML(r,revealed){
-  /* 1-week strip: 💩=でた日 ❌=でていない日。
+  /* 1-week strip: 💩=出た日 ❌=出ていない日。
      ❌のハイライトは正解のあとだけ（数えるのは子ども自身＝主体的な気づき） */
   return '<div class="week">'
     +r.week.map(function(d){
       var miss=(d[1]==="❌")&&revealed;
       return '<div class="day'+(miss?' miss':'')+'"><span class="dl">'+d[0]+'</span><span class="dm">'+d[1]+'</span></div>';
     }).join('')+'</div>'
-    +'<div class="weeklegend">💩 ＝ でた日　❌ ＝ でていない日</div>';
+    +'<div class="weeklegend">💩 ＝ 出た日　❌ ＝ 出ていない日</div>';
 }
 function cmp(){
   var r=CFG.records[curCmp];
-  PH.textContent="3 / 6 ・ きろくくらべ";
-  SC.innerHTML='<p class="lead">'+r.ico+' '+r.nm+'の きろく</p>'
-    +'<p class="sub">'+(r.week?'この 1しゅうかんの きろくを みてみよう':'きのうと きょう、くらべて みよう')+'</p>'
-    +(r.week?weekHTML(r,obsDone[curCmp]):'<div class="cmp2">'+panelHTML('',"きのう",r.y,r.ycap)+panelHTML('today',"きょう",r.t,r.tcap)+'</div>')
+  PH.textContent="3 / 6 ・ 記録くらべ";
+  SC.innerHTML='<p class="lead">'+r.ico+' '+r.nm+'の記録</p>'
+    +'<p class="sub">'+(r.week?'この1週間の記録を見てみよう':'昨日と今日、比べてみよう')+'</p>'
+    +(r.week?weekHTML(r,obsDone[curCmp]):'<div class="cmp2">'+panelHTML('',"昨日",r.y,r.ycap)+panelHTML('today',"今日",r.t,r.tcap)+'</div>')
     +'<p class="cmpmsg" id="cmsg"></p>';
   FT.innerHTML="";
   var m=document.getElementById('cmsg');
   if(obsDone[curCmp]){
     /* already judged: show the result and let the child move on */
-    m.innerHTML=signs[curCmp]?("🔎 "+r.found):"ここは いつもどおりだったね";
-    if(signCount()>=2)FT.appendChild(mkbtn("サインが そろった！",function(){go('insight');},true));
-    else FT.appendChild(mkbtn("かんさつに もどる",function(){go('observe');},true));
+    m.innerHTML=signs[curCmp]?("🔎 "+r.found):"ここはいつも通りだったね";
+    FT.appendChild(mkbtn("観察に戻る",function(){go('observe');},true));
     return;
   }
   if(r.week){
@@ -380,8 +376,8 @@ function cmp(){
     return;
   }
   var row2=document.createElement('div');row2.className='btnrow';
-  row2.appendChild(mkbtn("いつもと おなじ",function(){judgeCmp(r,false);}));
-  row2.appendChild(mkbtn("ちがう ところが ある！",function(){judgeCmp(r,true);}));
+  row2.appendChild(mkbtn("いつもと同じ",function(){judgeCmp(r,false);}));
+  row2.appendChild(mkbtn("違うところがある！",function(){judgeCmp(r,true);}));
   FT.appendChild(row2);
 }
 function pickDays(r,n){
@@ -390,7 +386,7 @@ function pickDays(r,n){
   /* correct count → sign found, reveal the ❌ streak */
   signs[curCmp]=true;obsDone[curCmp]=true;saveHere();
   cmp();
-  var p=document.createElement('div');p.className='pop';p.textContent="🔎 サイン はっけん！";
+  var p=document.createElement('div');p.className='pop';p.textContent="🔎 サイン発見！";
   SC.appendChild(p);
   setTimeout(function(){p.remove();},900);
 }
@@ -399,40 +395,96 @@ function judgeCmp(r,saidDiff){
   if(r.diff&&saidDiff){
     /* sign found! */
     signs[curCmp]=true;obsDone[curCmp]=true;saveHere();
-    var p=document.createElement('div');p.className='pop';p.textContent="🔎 サイン はっけん！";
+    var p=document.createElement('div');p.className='pop';p.textContent="🔎 サイン発見！";
     SC.appendChild(p);
     m.innerHTML="🔎 "+r.found;
     FT.innerHTML="";
     setTimeout(function(){p.remove();},900);
-    FT.appendChild(mkbtn(signCount()>=2?"サインが そろった！":"かんさつに もどる",function(){go(signCount()>=2?'insight':'observe');},true));
+    FT.appendChild(mkbtn("観察に戻る",function(){go('observe');},true));
   }else if(r.diff&&!saidDiff){
-    m.innerHTML="そうかな？ きのうと きょう、<br>よーく くらべてみよう";
+    m.innerHTML="そうかな？ 昨日と今日、<br>よーく比べてみよう";
   }else if(!r.diff&&!saidDiff){
     obsDone[curCmp]=true;saveHere();
-    m.innerHTML="そうだね！ ここは いつもどおり";
+    m.innerHTML="そうだね！ ここはいつも通り";
     FT.innerHTML="";
-    FT.appendChild(mkbtn("かんさつに もどる",function(){go('observe');},true));
+    FT.appendChild(mkbtn("観察に戻る",function(){go('observe');},true));
   }else{
-    m.innerHTML="ほんとう？ よーく みてみて。<br>きのうと おなじかも…";
+    m.innerHTML="本当？ よーく見てみて。<br>昨日と同じかも…";
   }
 }
 
-/* ============ 画面4: insight (きづきの可視化) ============ */
+/* ============ 画面4: 気づき — 仮説は子どもが選ぶ（アプリは答えを言わない） ============ */
+var HYP=[
+  {id:"stool",ico:"💩",label:"おなかにうんちがたまって、苦しいのかも"},
+  {id:"fever",ico:"🔥",label:"熱があるのかも"},
+  {id:"oxy",  ico:"💨",label:"酸素が足りないのかも"},
+  {id:"sleep",ico:"😴",label:"夜に眠れていないのかも"},
+  {id:"water",ico:"💧",label:"お水が足りていないのかも"}
+];
+function findingsHTML(){
+  /* 子どもが自分で集めた材料だけを並べる */
+  var f=[];
+  if(Object.keys(faceSel).length>0)f.push('😊 顔：'+CFG.faces.filter(function(x){return faceSel[x.id];}).map(function(x){return x.label;}).join('・'));
+  if(vitVals.temp!=null)f.push('🌡 体温 '+vitVals.temp+'℃（'+(vitJudge.temp==='hi'?'熱あり':'熱なし')+'）');
+  if(vitVals.spo2!=null)f.push('💨 酸素 '+vitVals.spo2+'%（'+(vitJudge.spo2==='hi'?'大丈夫':'低い')+'）');
+  if(signs.meal)f.push('🍚 ごはんを少ししか食べてない');
+  if(signs.stool)f.push('💩 うんちが3日出ていない');
+  if(obsDone.water&&!signs.water)f.push('💧 お水：いつも通り');
+  if(obsDone.sleep&&!signs.sleep)f.push('😴 眠り：いつも通り');
+  return '<div class="signcard" style="font-size:12.5px;line-height:1.9;text-align:left">'+f.join('<br>')+'</div>';
+}
 function insight(){
-  PH.textContent="4 / 6 ・ きづき";
-  SC.innerHTML='<p class="lead">✨ サインが そろった！</p>'
-    +'<div class="signcard">🍚 ごはんを たべられない<br>＋<br>💩 うんちが 3日 でていない</div>'
-    +'<div class="insight">→ もしかして…<br><b>おなかに うんちが たまって、<br>くるしくて ごはんが たべられないのかも！</b></div>'
-    +'<p class="note">'+pn()+'が「だるい」のは、<br>これが りゆうかもしれない</p>';
+  PH.textContent="4 / 6 ・ 気づき";
+  SC.innerHTML='<p class="lead" style="font-size:15px">観察で分かったこと</p>'
+    +findingsHTML()
+    +'<p class="lead" style="font-size:14.5px">'+pn()+'が「だるい」のは、<br>どうしてだと思う？</p>'
+    +'<div class="caregrid one">'
+    +HYP.map(function(h){
+      return '<div class="care hyp" data-id="'+h.id+'"><div style="display:flex;align-items:center;gap:9px;text-align:left"><span style="font-size:22px">'+h.ico+'</span><span class="cnm">'+h.label+'</span></div></div>';
+    }).join('')+'</div>'
+    +'<p class="hint" id="hmsg"></p>';
   FT.innerHTML="";
-  FT.appendChild(mkbtn("らくに してあげる ほうほうを かんがえる",function(){go('care');},true));
+  FT.appendChild(mkbtn("観察に戻る",function(){go('observe');}));
+  Array.prototype.forEach.call(document.querySelectorAll('.hyp'),function(el){
+    el.onclick=function(){pickHyp(el.dataset.id);};
+  });
+}
+/* 選んだ仮説を、子ども自身が集めたデータで確かめる（正解/不正解とは言わない） */
+function pickHyp(id){
+  var m=document.getElementById('hmsg');
+  function backFooter(){FT.innerHTML="";FT.appendChild(mkbtn("観察に戻って確かめる",function(){go('observe');},true));}
+  if(id==="fever"){
+    if(vitVals.temp==null){m.innerHTML="体温はまだ測ってないね。<br>測って確かめてみよう！";backFooter();}
+    else if(vitJudge.temp==='hi'){m.innerHTML="確かに熱があったね。<br>先生にも相談してみよう";}
+    else{m.innerHTML="体温は "+vitVals.temp+"℃。<br>熱はなかったよね";}
+  }else if(id==="oxy"){
+    if(vitVals.spo2==null){m.innerHTML="酸素はまだ測ってないね。<br>測って確かめてみよう！";backFooter();}
+    else if(vitJudge.spo2==='lo'){m.innerHTML="確かに酸素が低かったね。<br>先生にも相談してみよう";}
+    else{m.innerHTML="酸素は "+vitVals.spo2+"%で大丈夫だったよね";}
+  }else if(id==="sleep"){
+    if(!obsDone.sleep){m.innerHTML="眠りの記録はまだ見てないね。<br>見て確かめてみよう！";backFooter();}
+    else{m.innerHTML="記録では、ぐっすり眠れていたよね";}
+  }else if(id==="water"){
+    if(!obsDone.water){m.innerHTML="お水の記録はまだ見てないね。<br>見て確かめてみよう！";backFooter();}
+    else{m.innerHTML="お水はいつも通り飲めていたよね";}
+  }else if(id==="stool"){
+    if(!signs.stool){m.innerHTML="うんちの記録はもう見たかな？<br>見て確かめてみよう！";backFooter();}
+    else{
+      m.innerHTML="";
+      SC.insertAdjacentHTML('beforeend','<div class="insight" style="margin-top:4px">'
+        +(signs.meal?'💩 うんちが3日出ていない ＋ 🍚 ごはんも食べられない…<br>':'💩 うんちが3日出ていない…<br>')
+        +'<b>つじつまが合うね！ '+pn()+'に聞いてみたら「おなかが張って苦しい」って！</b></div>');
+      FT.innerHTML="";
+      FT.appendChild(mkbtn("楽にしてあげる方法を考える",function(){go('care');},true));
+    }
+  }
 }
 
-/* ============ 画面5: care select (複数選択・どれも部分的に正解) ============ */
+/* ============ 画面5: お世話 (複数選択・どれも部分的に正解) ============ */
 function care(){
-  PH.textContent="5 / 6 ・ おせわ";
-  SC.innerHTML='<p class="lead" style="font-size:15px">かんごしとして、なにを してあげる？</p>'
-    +'<p class="sub">いくつでも えらんでいい</p>'
+  PH.textContent="5 / 6 ・ お世話";
+  SC.innerHTML='<p class="lead" style="font-size:15px">看護師として、何をしてあげる？</p>'
+    +'<p class="sub">いくつでも選んでいい</p>'
     +'<div class="caregrid">'
     +CFG.cares.map(function(c){
       return '<div class="care'+(caresSel[c.id]?' sel':'')+'" data-id="'+c.id+'"><span class="cico">'+c.ico+'</span><span class="cnm">'+c.label+'</span></div>';
@@ -452,70 +504,76 @@ function care(){
 function renderCareFooter(){
   FT.innerHTML="";
   if(Object.keys(caresSel).length>0)
-    FT.appendChild(mkbtn("よし、じっさいに やってみよう！",function(){go('careReal');},true));
+    FT.appendChild(mkbtn("よし、実際にやってみよう！",function(){go('careReal');},true));
 }
 
 /* ============ リアル: do the care with real hands ============ */
 function careReal(){
-  PH.textContent="5 / 6 ・ おせわ";
+  PH.textContent="5 / 6 ・ お世話";
   var chosen=CFG.cares.filter(function(c){return caresSel[c.id];});
-  SC.innerHTML=realBanner("えらんだ おせわを、ほんものの てで やってみよう！")
+  SC.innerHTML=realBanner("選んだお世話を、本物の手でやってみよう！")
     +'<div class="reallist">'
     +chosen.map(function(c){
       return '<div class="realitem"><span class="rico2">'+c.ico+'</span><div class="rtx">'+c.label+'<small>'+c.real+'</small></div></div>';
     }).join('')+'</div>';
   FT.innerHTML="";
-  FT.appendChild(mkbtn("おせわ おわった！",function(){go('reaction');},true));
+  FT.appendChild(mkbtn("お世話終わった！",function(){go('reaction');},true));
 }
 function reaction(){
-  PH.textContent="5 / 6 ・ おせわ";
+  PH.textContent="5 / 6 ・ お世話";
   SC.innerHTML='<div class="center"><div class="face">😌</div>'
     +'<p class="lead">'+pn()+'：</p>'
-    +'<p class="sub" style="font-size:14px">「……ふう。なんだか らくに なったわ。<br><b style="color:#c14d77">ありがとう、かんごしさん</b>」</p></div>';
+    +'<p class="sub" style="font-size:14px">「……ふう。なんだか楽になったわ。<br><b style="color:#c14d77">ありがとう、看護師さん</b>」</p></div>';
   FT.innerHTML="";
-  FT.appendChild(mkbtn("きょうの かんごきろくを かく",function(){go('record');},true));
+  FT.appendChild(mkbtn("今日の看護記録を書く",function(){go('record');},true));
 }
 
-/* ============ 画面6: nursing record (タップ穴埋め) ============ */
+/* ============ 画面6: 看護記録 (タップ穴埋め・選択肢の並びはランダム) ============ */
 var RECDEF=[
-  {k:"a",ol:"ようすは？",o1:"だるい",o2:"げんき",ok:"だるい",hint:"「だるいのよね」って いってたね"},
-  {k:"b",ol:"ごはんは？",o1:"たべられて いなかった",o2:"たくさん たべていた",ok:"たべられて いなかった",hint:"きょうは すこししか たべてなかったね"},
-  {k:"c",ol:"うんちは？",o1:"3日 でていない",o2:"まいにち でている",ok:"3日 でていない",hint:"きろくを もういちど おもいだしてみよう"},
-  {k:"d",ol:"おなかを どうした？",o1:"あたためる",o2:"ひやす",ok:"あたためる",hint:"ひやすと おなかが びっくりしちゃう。ぽかぽかが いいね"},
-  {k:"e",ol:"どうなった？",o1:"らくになった",o2:"かわらなかった",ok:"らくになった",hint:"「らくになったわ」って いってくれたね"}
+  {k:"a",ol:"様子は？",o1:"だるい",o2:"元気",ok:"だるい",hint:"患者さんの最初の言葉を思い出してみよう"},
+  {k:"b",ol:"ごはんは？",o1:"食べられていなかった",o2:"たくさん食べていた",ok:"食べられていなかった",hint:"今日のごはんの記録を思い出してみよう"},
+  {k:"c",ol:"うんちは？",o1:"3日出ていない",o2:"毎日出ている",ok:"3日出ていない",hint:"1週間の記録を思い出してみよう"},
+  {k:"d",ol:"おなかをどうした？",o1:"温める",o2:"冷やす",ok:"温める",hint:"タオルでどうしてあげたか思い出してみよう"},
+  {k:"e",ol:"どうなった？",o1:"楽になった",o2:"変わらなかった",ok:"楽になった",hint:"お世話のあとの患者さんの言葉を思い出してみよう"}
 ];
 function blank(val){return '<span class="blank'+(val?' filled':'')+'">'+(val||"？？？")+'</span>';}
 function record(){
-  PH.textContent="6 / 6 ・ かんごきろく";
-  SC.innerHTML='<p class="lead" style="font-size:15px">きょうの かんごきろくを かこう</p>'
-    +'<div class="sentence">'+pn()+'は '+blank(rec.a)+' ようすだった。かんさつすると、ごはんが '+blank(rec.b)+'。きろくを くらべると、うんちが '+blank(rec.c)+' ことに きづいた。おなかを '+blank(rec.d)+' などの おせわを して、'+pn()+'は '+blank(rec.e)+'。</div>'
-    +RECDEF.filter(function(d){return !rec[d.k];}).slice(0,1).map(function(d){
-      return '<div class="opts"><div class="ol">'+d.ol+'</div><div class="optrow">'
-        +'<button class="btn" id="o1">'+d.o1+'</button><button class="btn" id="o2">'+d.o2+'</button></div></div>';
-    }).join('')
+  PH.textContent="6 / 6 ・ 看護記録";
+  var open=RECDEF.filter(function(d){return !rec[d.k];})[0];
+  var optHTML='';
+  if(open){
+    /* 正解が左に固定されないよう、表示順をランダムに */
+    var opts=[open.o1,open.o2];
+    if(Math.random()<0.5)opts.reverse();
+    optHTML='<div class="opts"><div class="ol">'+open.ol+'</div><div class="optrow">'
+      +'<button class="btn" id="ob0">'+opts[0]+'</button><button class="btn" id="ob1">'+opts[1]+'</button></div></div>';
+  }
+  SC.innerHTML='<p class="lead" style="font-size:15px">今日の看護記録を書こう</p>'
+    +'<div class="sentence">患者さんは '+blank(rec.a)+' 様子だった。観察すると、ごはんが '+blank(rec.b)+'。記録を比べると、うんちが '+blank(rec.c)+' ことに気づいた。おなかを '+blank(rec.d)+' などのお世話をして、患者さんは '+blank(rec.e)+'。</div>'
+    +optHTML
     +'<p class="hint" id="rh"></p>';
   FT.innerHTML="";
-  var open=RECDEF.filter(function(d){return !rec[d.k];})[0];
   if(open){
-    document.getElementById('o1').onclick=function(){pickRec(open,open.o1);};
-    document.getElementById('o2').onclick=function(){pickRec(open,open.o2);};
+    var b0=document.getElementById('ob0'),b1=document.getElementById('ob1');
+    b0.onclick=function(){pickRec(open,b0.textContent);};
+    b1.onclick=function(){pickRec(open,b1.textContent);};
   }else{
-    FT.appendChild(mkbtn("かんごきろく かんせい！",function(){go('done');},true));
+    FT.appendChild(mkbtn("看護記録完成！",function(){go('done');},true));
   }
 }
 function pickRec(d,val){
   if(val===d.ok){rec[d.k]=val;saveHere();record();}
-  else document.getElementById('rh').textContent="ん？ "+d.hint;
+  else document.getElementById('rh').textContent=d.hint;
 }
 
 /* ============ done ============ */
 function done(){
-  PH.textContent="かんせい";
+  PH.textContent="完成";
   SC.innerHTML='<div class="center" style="padding:20px 0"><div style="font-size:50px">🎉</div>'
-    +'<p class="big" style="margin:12px 0 6px;color:#c14d77">サインを みつけて、<br>'+pn()+'を らくに できたね！</p>'
-    +'<div class="insight" style="margin-top:16px;font-size:13.5px">かんごしの しごとは、<br><b>まいにち そばで みているから、<br>ちいさな サインに きづける</b> しごとだよ</div></div>';
+    +'<p class="big" style="margin:12px 0 6px;color:#c14d77">サインを見つけて、<br>'+pn()+'を楽にできたね！</p>'
+    +'<div class="insight" style="margin-top:16px;font-size:13.5px">看護師の仕事は、<br><b>毎日そばで見ているから、<br>小さなサインに気づける</b>仕事だよ</div></div>';
   FT.innerHTML="";
-  FT.appendChild(mkbtn("もういちど あそぶ",function(){resetAll();HIST=[];go('title');}));
+  FT.appendChild(mkbtn("もう一度遊ぶ",function(){resetAll();HIST=[];go('title');}));
 }
 
 /* boot */
