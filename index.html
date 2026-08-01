@@ -6,122 +6,160 @@
 <title>サインさがし（看護版・Q1）</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
+/* クレイ（粘土）質感トーン：生成り〜クリーム背景・大きめ角丸・やわらかい影 */
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{font-family:'Noto Sans JP',sans-serif;background:#faeef2;color:#1a1a1a;min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:16px}
-.app{width:100%;max-width:460px;background:#fdfafb;border-radius:20px;box-shadow:0 8px 40px rgba(180,70,110,.13);overflow:hidden}
-/* PCなど広い画面では全体を拡大（タブレット/スマホはそのまま）— 医師版と同じ */
-@media (min-width:760px){ .app{zoom:1.45} }
-@media (min-width:760px) and (max-height:820px){ .app{zoom:1.2} }
-@media (min-width:1100px) and (min-height:980px){ .app{zoom:1.7} }
-.bar{display:flex;align-items:center;gap:8px;padding:14px 16px;background:#d4608a;color:#fff}
+body{font-family:'Noto Sans JP',sans-serif;background:#f6efe1;color:#4a3f35;min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:16px}
+.app{width:100%;max-width:460px;background:#fffdf7;border-radius:26px;box-shadow:0 10px 34px rgba(150,110,70,.16);overflow:hidden}
+/* タブレット中間サイズは拡大のみ */
+@media (min-width:760px) and (max-width:899px){ .app{zoom:1.3} }
+.bar{display:flex;align-items:center;gap:8px;padding:14px 16px;background:#dd8fa7;color:#fff}
 .bar .ttl{font-size:16px;font-weight:700}
 .back{font-size:20px;line-height:1;color:#fff;opacity:.4;cursor:pointer;user-select:none;visibility:hidden;padding:0 4px;margin:-4px 0}
 .back:active{opacity:.85}
-.bar .ph{margin-left:auto;font-size:12px;opacity:.9;background:rgba(255,255,255,.18);padding:3px 9px;border-radius:10px}
+.bar .ph{margin-left:auto;font-size:12px;opacity:.9;background:rgba(255,255,255,.2);padding:3px 9px;border-radius:12px}
 .screen{padding:18px 16px;min-height:460px;position:relative}
 .footer{padding:0 16px 18px}
-.btn{display:block;width:100%;border:none;border-radius:14px;padding:14px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;background:#fff;color:#c14d77;border:2px solid #f0cddb;transition:.12s}
+.btn{display:block;width:100%;border:none;border-radius:18px;padding:14px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;background:#fffdf7;color:#c06a86;border:2px solid #f0d9cb;box-shadow:0 3px 0 rgba(200,160,120,.18);transition:.12s}
 .btn:active{transform:scale(.97)}
-.btn.primary{background:#d4608a;color:#fff;border-color:#d4608a}
+.btn.primary{background:#dd8fa7;color:#fff;border-color:#dd8fa7;box-shadow:0 3px 0 rgba(180,100,130,.3)}
 .btn+.btn{margin-top:8px}
 .btnrow{display:flex;gap:8px}
 .btnrow .btn{flex:1;margin-top:0}
 .btnrow+.btn,.btn+.btnrow{margin-top:8px}
 .lead{font-size:16px;font-weight:700;text-align:center;margin-bottom:6px;line-height:1.7}
-.sub{font-size:13px;color:#777;text-align:center;line-height:1.8;margin-bottom:14px}
+.sub{font-size:13px;color:#8a7c6c;text-align:center;line-height:1.8;margin-bottom:14px}
+/* scene illustration (差し替え画像・なければ絵文字ボックス) */
+.scene{display:block;width:100%;border-radius:18px;margin-bottom:14px;box-shadow:0 4px 14px rgba(150,110,70,.14)}
+.scenefb{width:100%;aspect-ratio:5/2;border-radius:18px;margin-bottom:14px;display:flex;align-items:center;justify-content:center;font-size:56px;background:#f7ecd9}
 /* observation hub cards */
 .obsgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.obs{border-radius:12px;padding:12px 8px;text-align:center;cursor:pointer;background:#fff;border:2px solid #f0cddb;transition:.15s}
+.obs{border-radius:16px;padding:12px 8px;text-align:center;cursor:pointer;background:#fffdf7;border:2px solid #f0d9cb;box-shadow:0 3px 0 rgba(200,160,120,.14);transition:.15s}
 .obs:active{transform:scale(.96)}
-.obs .oico{font-size:26px;display:block;margin-bottom:4px}
+.obs .oico{font-size:26px;display:block;margin-bottom:4px;line-height:44px}
+.obs .oimg,.care .cimg{display:block;width:44px;height:44px;object-fit:contain;margin:0 auto 4px;border-radius:12px}
 .obs .onm{font-size:12.5px;font-weight:700;line-height:1.3}
 .obs .ochk{font-size:10.5px;color:#4ba05e;font-weight:700;margin-top:3px;min-height:14px}
-.obs.done{background:#f2faf4;border-color:#a9d8b4}
-.obs.sign{background:#fff8dc;border-color:#e0a92e}
+.obs.done{background:#f1f8ee;border-color:#b9d8ac}
+.obs.sign{background:#fdf6d8;border-color:#e4bf5f}
 .obs.sign .ochk{color:#b3541e}
-.signct{font-size:13px;font-weight:700;text-align:center;color:#c14d77;margin:10px 0 0}
+.signct{font-size:13px;font-weight:700;text-align:center;color:#c06a86;margin:10px 0 0}
 /* 📣 real-world banner */
-.real{background:#fff4d6;border:2px dashed #e0a92e;border-radius:14px;padding:16px 14px;text-align:center;margin:14px 0}
+.real{background:#fdf6d8;border:2px dashed #e4bf5f;border-radius:18px;padding:16px 14px;text-align:center;margin:14px 0}
 .real .rico{font-size:30px}
 .real .rtxt{font-size:15px;font-weight:700;color:#8a6208;line-height:1.9;margin-top:6px}
 /* vital input + judge choice */
 .vitrow{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px 0}
-.vitrow input{width:120px;font-family:inherit;font-size:26px;font-weight:700;text-align:center;padding:10px;border:2px solid #f0cddb;border-radius:12px;color:#c14d77;background:#fff}
-.vitrow input:focus{outline:none;border-color:#d4608a}
-.vitrow .unit{font-size:18px;font-weight:700;color:#777}
-.vshow{font-size:24px;font-weight:700;text-align:center;color:#c14d77;margin:10px 0 4px}
+.vitrow input{width:120px;font-family:inherit;font-size:26px;font-weight:700;text-align:center;padding:10px;border:2px solid #f0d9cb;border-radius:14px;color:#c06a86;background:#fffdf7}
+.vitrow input:focus{outline:none;border-color:#dd8fa7}
+.vitrow .unit{font-size:18px;font-weight:700;color:#8a7c6c}
+.vshow{font-size:24px;font-weight:700;text-align:center;color:#c06a86;margin:10px 0 4px}
 .judge{font-size:14px;font-weight:700;text-align:center;min-height:44px;line-height:1.9}
 .judge .ok{color:#4ba05e}
 /* per-item record compare (昨日 vs 今日 panels) */
 .cmp2{display:flex;gap:8px;margin:12px 0}
-.panel{flex:1;border-radius:14px;border:2px solid #f0cddb;background:#fff;overflow:hidden}
-.panel .phead{text-align:center;font-size:13px;font-weight:700;padding:7px;background:#fbe9f0;color:#c14d77}
-.panel.today .phead{background:#fdeef4}
+.panel{flex:1;border-radius:16px;border:2px solid #f0d9cb;background:#fffdf7;overflow:hidden}
+.panel .phead{text-align:center;font-size:13px;font-weight:700;padding:7px;background:#f9e9e0;color:#c06a86}
+.panel.today .phead{background:#fdf1ea}
 .panel .pbody{padding:10px 10px 12px}
 .prow{display:flex;align-items:center;justify-content:space-between;padding:5px 2px}
-.prow .plbl{font-size:12px;font-weight:700;color:#888}
+.prow .plbl{font-size:12px;font-weight:700;color:#8a7c6c}
 .prow .pico{font-size:17px;letter-spacing:1px}
-.pcap{text-align:center;font-size:11.5px;font-weight:700;color:#777;margin-top:7px;line-height:1.5}
-.cmpmsg{font-size:13.5px;font-weight:700;text-align:center;color:#777;min-height:44px;line-height:1.8}
+.pcap{text-align:center;font-size:11.5px;font-weight:700;color:#8a7c6c;margin-top:7px;line-height:1.5}
+.cmpmsg{font-size:13.5px;font-weight:700;text-align:center;color:#8a7c6c;min-height:44px;line-height:1.8}
 /* 1-week strip (うんちの記録) */
 .week{display:flex;gap:4px;margin:12px 0 8px}
-.day{flex:1;min-width:0;background:#fff;border:2px solid #f0cddb;border-radius:10px;padding:8px 2px;text-align:center}
-.day.miss{background:#fff8dc;border-color:#e0a92e}
-.day .dl{display:block;font-size:9px;font-weight:700;color:#999;margin-bottom:4px;white-space:nowrap}
+.day{flex:1;min-width:0;background:#fffdf7;border:2px solid #f0d9cb;border-radius:12px;padding:8px 2px;text-align:center}
+.day.miss{background:#fdf6d8;border-color:#e4bf5f}
+.day .dl{display:block;font-size:9px;font-weight:700;color:#a3927e;margin-bottom:4px;white-space:nowrap}
 .day .dm{font-size:19px;line-height:1}
-.weeklegend{font-size:11px;color:#999;text-align:center;margin-bottom:6px}
+.weeklegend{font-size:11px;color:#a3927e;text-align:center;margin-bottom:6px}
 /* sign discovery pop effect */
-.pop{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);background:#fff8dc;border:2.5px solid #e0a92e;border-radius:16px;padding:14px 22px;font-size:17px;font-weight:700;color:#b3541e;box-shadow:0 6px 24px rgba(180,120,20,.25);animation:popin .5s;z-index:30;pointer-events:none;white-space:nowrap}
+.pop{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);background:#fdf6d8;border:2.5px solid #e4bf5f;border-radius:18px;padding:14px 22px;font-size:17px;font-weight:700;color:#b3541e;box-shadow:0 6px 24px rgba(180,140,40,.25);animation:popin .5s;z-index:30;pointer-events:none;white-space:nowrap}
 @keyframes popin{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}60%{transform:translate(-50%,-50%) scale(1.12);opacity:1}100%{transform:translate(-50%,-50%) scale(1)}}
 /* insight */
-.signcard{background:#fff8dc;border:2px solid #e0a92e;border-radius:14px;padding:13px;text-align:center;font-size:14px;font-weight:700;color:#8a6208;line-height:2;margin-bottom:12px}
-.insight{background:#fbe9f0;border-radius:14px;padding:15px;text-align:center;font-size:15px;font-weight:700;color:#a83a63;line-height:2}
+.signcard{background:#fdf6d8;border:2px solid #e4bf5f;border-radius:16px;padding:13px;text-align:center;font-size:14px;font-weight:700;color:#8a6208;line-height:2;margin-bottom:12px}
+.insight{background:#f9e9e0;border-radius:16px;padding:15px;text-align:center;font-size:15px;font-weight:700;color:#a35576;line-height:2}
 /* multi-select cards (顔の感想 / お世話 / 仮説) */
 .caregrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .caregrid.one{grid-template-columns:1fr}
 .caregrid.one .care{padding:10px 12px}
-.care{border-radius:12px;padding:12px 8px;text-align:center;cursor:pointer;background:#fff;border:2px solid #f0cddb;transition:.15s}
+.care{border-radius:16px;padding:12px 8px;text-align:center;cursor:pointer;background:#fffdf7;border:2px solid #f0d9cb;box-shadow:0 3px 0 rgba(200,160,120,.14);transition:.15s}
 .care:active{transform:scale(.96)}
-.care .cico{font-size:26px;display:block;margin-bottom:4px}
+.care .cico{font-size:26px;display:block;margin-bottom:4px;line-height:44px}
 .care .cnm{font-size:12px;font-weight:700;line-height:1.4}
-.care.sel{background:#fdeef4;border-color:#d4608a;box-shadow:0 0 0 2px rgba(212,96,138,.25)}
-.care.sel .cnm::after{content:" ✓";color:#d4608a}
+.care.sel{background:#fdf1ea;border-color:#dd8fa7;box-shadow:0 0 0 2px rgba(221,143,167,.3)}
+.care.sel .cnm::after{content:" ✓";color:#dd8fa7}
 /* care real list */
 .reallist{margin:12px 0}
-.realitem{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #f0cddb;border-radius:12px;padding:11px 13px}
+.realitem{display:flex;align-items:center;gap:10px;background:#fffdf7;border:2px solid #f0d9cb;border-radius:14px;padding:11px 13px}
 .realitem+.realitem{margin-top:8px}
 .realitem .rico2{font-size:22px}
+.realitem .rimg{width:38px;height:38px;object-fit:contain;border-radius:10px;flex:none}
 .realitem .rtx{font-size:13px;font-weight:700;line-height:1.5}
-.realitem .rtx small{display:block;font-weight:500;color:#999;font-size:11px;margin-top:2px}
+.realitem .rtx small{display:block;font-weight:500;color:#a3927e;font-size:11px;margin-top:2px}
 /* fill-in-the-blank record */
-.sentence{background:#fbe9f0;border-radius:14px;padding:16px;font-size:14.5px;line-height:2.3;margin-bottom:14px}
-.blank{display:inline-block;min-width:92px;border-bottom:3px solid #eebdd1;text-align:center;font-weight:700;color:#c14d77;padding:0 4px}
-.blank.filled{border-bottom-color:#d4608a;background:#fbdce9;border-radius:6px}
+.sentence{background:#f9e9e0;border-radius:16px;padding:16px;font-size:14.5px;line-height:2.3;margin-bottom:14px}
+.blank{display:inline-block;min-width:92px;border-bottom:3px solid #eec9b8;text-align:center;font-weight:700;color:#c06a86;padding:0 4px}
+.blank.filled{border-bottom-color:#dd8fa7;background:#fbe3d8;border-radius:6px}
 .opts{margin-bottom:9px}
-.opts .ol{font-size:11.5px;font-weight:700;color:#888;margin-bottom:5px}
+.opts .ol{font-size:11.5px;font-weight:700;color:#8a7c6c;margin-bottom:5px}
 /* 2択は必ず同じ大きさに（文の長さで差が出ないようgrid+固定高） */
 .optrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .optrow .btn{font-size:13px;padding:8px 6px;min-height:56px;display:flex;align-items:center;justify-content:center;margin-top:0}
-.hint{font-size:13px;text-align:center;color:#777;min-height:24px;line-height:1.7}
+.hint{font-size:13px;text-align:center;color:#8a7c6c;min-height:24px;line-height:1.7}
 .center{text-align:center;padding:8px 0}
 .face{font-size:46px;text-align:center;margin:10px 0}
 .big{font-size:18px;font-weight:700}
-.note{font-size:12px;color:#999;text-align:center;margin-top:8px;line-height:1.7}
-/* title screen name input */
-.namebox{margin:16px auto 0;max-width:280px;text-align:center}
-.namebox label{font-size:11px;color:#aaa;display:block;margin-bottom:4px}
-.namebox input{width:100%;font-family:inherit;font-size:15px;font-weight:700;text-align:center;padding:9px;border:2px solid #f0cddb;border-radius:12px;color:#c14d77;background:#fff}
-.namebox input:focus{outline:none;border-color:#d4608a}
+.note{font-size:12px;color:#a3927e;text-align:center;margin-top:8px;line-height:1.7}
+.oplog{font-size:10px;color:#cbbfae;text-align:center;margin-top:14px}
+.badgeimg{display:block;width:150px;height:150px;object-fit:contain;margin:0 auto 8px}
+/* ノートPC・横長画面：カードを広げてグリッド列数を増やす（スマホはそのまま） */
+@media (min-width:900px){
+  body{padding:28px}
+  .app{max-width:920px;zoom:1.12}
+  .screen{padding:24px 40px;min-height:430px}
+  .footer{padding:0 40px 24px;display:flex;flex-direction:column;align-items:center}
+  .footer .btn{max-width:560px;width:100%}
+  .footer .btnrow{max-width:660px;width:100%}
+  .obsgrid{grid-template-columns:repeat(4,1fr);max-width:840px;margin:0 auto}
+  .caregrid{grid-template-columns:repeat(3,1fr);max-width:840px;margin:0 auto}
+  .caregrid.one{grid-template-columns:1fr;max-width:660px}
+  .scene{max-height:300px;object-fit:cover;object-position:center}
+  .scenefb{aspect-ratio:auto;height:200px}
+  .cmp2{max-width:640px;margin:12px auto}
+  .week{max-width:700px;margin:12px auto 8px}
+  .sentence{max-width:700px;margin:0 auto 14px}
+  .opts{max-width:660px;margin:0 auto 9px}
+  .reallist{max-width:660px;margin:12px auto}
+  .signcard{max-width:660px;margin:0 auto 12px}
+  .caregrid.one+ .hint{margin-top:8px}
+  .insight{max-width:660px;margin-left:auto;margin-right:auto}
+  .badgeimg{width:180px;height:180px}
+}
 </style>
 </head>
 <body>
 <div class="app">
-  <div class="bar"><span class="back" id="backbtn" title="もどる" onclick="back()">‹</span><span>🔍</span><span class="ttl">サインさがし</span><span class="ph" id="ph"></span></div>
+  <div class="bar"><span class="back" id="backbtn" title="もどる" onclick="back()">‹</span><span class="back" id="fwdbtn" title="すすむ" onclick="forward()">›</span><span>🔍</span><span class="ttl">サインさがし</span><span class="ph" id="ph"></span></div>
   <div class="screen" id="screen"></div>
   <div class="footer" id="footer"></div>
 </div>
 
 <script>
+/* ============ image-with-fallback helper ============
+   images/ に該当ファイルを置くと絵文字から自動で差し替わる。
+   無ければ絵文字のまま動く（医師版と同じ受け入れ基準）。 */
+var FBSTORE={},FBID=0;
+function imgFB(src,fbHTML,cls){
+  var id='fb'+(FBID++);FBSTORE[id]=fbHTML;
+  return '<img class="'+cls+'" src="'+src+'" onerror="this.outerHTML=window.FBSTORE[\''+id+'\']">';
+}
+function sceneImg(file,fbEmoji){return imgFB('images/'+file,'<div class="scenefb">'+fbEmoji+'</div>','scene');}
+function iconImg(file,emoji,cls){
+  var fbCls=(cls==='cimg')?'cico':(cls==='rimg')?'rico2':'oico';
+  return imgFB('images/'+file,'<span class="'+fbCls+'">'+emoji+'</span>',cls);
+}
+
 /* ============ config ============ */
 var CFG={
   observations:[
@@ -131,9 +169,9 @@ var CFG={
     {id:"water",ico:"💧", label:"お水を飲んでいるか", type:"record"},
     {id:"sleep",ico:"😴", label:"眠れているか", type:"record"},
     {id:"temp", ico:"🌡", label:"体温を測る", type:"vital"},
-    {id:"spo2", ico:"💨", label:"酸素（SpO2）を測る", type:"vital"}
+    {id:"spo2", ico:"💨", label:"酸素（SpO2）を測る", type:"vital"},
+    {id:"belly",ico:"🩺", label:"おなかの音を聞く", type:"belly"}
   ],
-  /* per-item compare: 昨日/今日 panels drawn with emoji rows */
   records:{
     meal:{ico:"🍚",nm:"ごはん",diff:true,
       y:[["朝","🍚🍚🍚"],["昼","🍚🍚🍚"],["夜","🍚🍚🍚"]], ycap:"全部食べた",
@@ -152,7 +190,6 @@ var CFG={
       y:[["夜","😴💤"]], ycap:"ぐっすり眠れた",
       t:[["夜","😴💤"]], tcap:"ぐっすり眠れた"}
   },
-  /* vitals: measured for real, then the child judges the number */
   vitals:{
     temp:{ico:"🌡",nm:"体温",unit:"℃",step:"0.1",ex:"36.5",plaus:[34,42],thr:37.5,
       device:"本物の体温計で測ってみよう！",
@@ -177,6 +214,7 @@ var CFG={
     {id:"sit",    ico:"🛏", label:"体を起こすのを手伝う", real:"クッションで背中を支えよう"},
     {id:"water",  ico:"💧", label:"お水をすすめる", real:"コップで一口飲んでもらおう"},
     {id:"walk",   ico:"🚶", label:"一緒に少し歩く", real:"手を引いて少し歩こう"},
+    {id:"massage",ico:"🤲", label:"おなかをマッサージする", real:"「の」の字を書くように優しくなでよう"},
     {id:"voice",  ico:"🗣", label:"「大丈夫ですよ」と声をかける", real:"優しく声をかけよう"},
     {id:"consult",ico:"👨‍⚕️", label:"先生に相談する", real:"「うんちが出なくて苦しそうです」と報告しよう"}
   ]
@@ -186,27 +224,32 @@ var CFG={
 var obsDone={};              /* observation id -> true (visited) */
 var vitVals={temp:null,spo2:null}; /* measured values */
 var vitJudge={temp:null,spo2:null};/* child's judgment: 'hi'|'lo' */
-var signs={meal:false,stool:false};/* differences found */
+var signs={meal:false,stool:false,belly:false};/* signs found */
 var faceSel={};              /* face impression ids (no correct answer) */
 var caresSel={};             /* care id -> true */
-var rec={a:null,b:null,c:null,d:null,e:null}; /* fill-in-the-blank answers */
+var rec={}; /* fill-in-the-blank answers (キーは動的：a/m/s/bl/d/e) */
+var firstHyp=null;           /* 最初に選んだ仮説（運営の振り返り用） */
 var curVital=null,curCmp=null;
 var SC=document.getElementById('screen'),FT=document.getElementById('footer'),PH=document.getElementById('ph');
 
 function pn(){return "患者さん";} /* 呼び方はアプリ全体で「患者さん」に統一 */
 function obsById(id){return CFG.observations.filter(function(o){return o.id===id;})[0];}
 function mkbtn(label,fn,primary){var b=document.createElement('button');b.className='btn'+(primary?' primary':'');b.innerHTML=label;b.onclick=fn;return b;}
-function signCount(){return (signs.meal?1:0)+(signs.stool?1:0);}
-function resetAll(){obsDone={};vitVals={temp:null,spo2:null};vitJudge={temp:null,spo2:null};signs={meal:false,stool:false};faceSel={};caresSel={};rec={a:null,b:null,c:null,d:null,e:null};curVital=null;curCmp=null;}
+function signCount(){return (signs.meal?1:0)+(signs.stool?1:0)+(signs.belly?1:0);}
+function resetAll(){obsDone={};vitVals={temp:null,spo2:null};vitJudge={temp:null,spo2:null};signs={meal:false,stool:false,belly:false};faceSel={};caresSel={};rec={};firstHyp=null;curVital=null;curCmp=null;}
 
 /* ============ navigation history (こっそり戻る・医師版と同じ) ============ */
-var HIST=[],CUR=null;
-function snap(){return JSON.stringify({obsDone:obsDone,vitVals:vitVals,vitJudge:vitJudge,signs:signs,faceSel:faceSel,caresSel:caresSel,rec:rec,curVital:curVital,curCmp:curCmp});}
-function loadSnap(s){var o=JSON.parse(s);obsDone=o.obsDone;vitVals=o.vitVals;vitJudge=o.vitJudge;signs=o.signs;faceSel=o.faceSel;caresSel=o.caresSel;rec=o.rec;curVital=o.curVital;curCmp=o.curCmp;}
-var SCREENS={title:title,observe:observe,facePick:facePick,vital:vital,cmp:cmp,insight:insight,care:care,careReal:careReal,reaction:reaction,record:record,done:done};
-function go(key){HIST.push({k:key,s:snap()});CUR=key;SCREENS[key]();syncBack();}
-function back(){if(HIST.length<2)return;HIST.pop();var p=HIST[HIST.length-1];loadSnap(p.s);CUR=p.k;SCREENS[p.k]();syncBack();}
-function syncBack(){var b=document.getElementById('backbtn');if(b)b.style.visibility=HIST.length>1?'visible':'hidden';}
+var HIST=[],FWD=[],CUR=null;
+function snap(){return JSON.stringify({obsDone:obsDone,vitVals:vitVals,vitJudge:vitJudge,signs:signs,faceSel:faceSel,caresSel:caresSel,rec:rec,firstHyp:firstHyp,curVital:curVital,curCmp:curCmp});}
+function loadSnap(s){var o=JSON.parse(s);obsDone=o.obsDone;vitVals=o.vitVals;vitJudge=o.vitJudge;signs=o.signs;faceSel=o.faceSel;caresSel=o.caresSel;rec=o.rec;firstHyp=o.firstHyp;curVital=o.curVital;curCmp=o.curCmp;}
+var SCREENS={title:title,wonder:wonder,jingi:jingi,observe:observe,facePick:facePick,vital:vital,belly:belly,cmp:cmp,insight:insight,care:care,careReal:careReal,reaction:reaction,record:record,done:done};
+function go(key){FWD=[];HIST.push({k:key,s:snap()});CUR=key;SCREENS[key]();syncBack();}
+function back(){if(HIST.length<2)return;FWD.push(HIST.pop());var p=HIST[HIST.length-1];loadSnap(p.s);CUR=p.k;SCREENS[p.k]();syncBack();}
+function forward(){if(!FWD.length)return;var n=FWD.pop();HIST.push(n);loadSnap(n.s);CUR=n.k;SCREENS[n.k]();syncBack();}
+function syncBack(){
+  var b=document.getElementById('backbtn');if(b)b.style.visibility=HIST.length>1?'visible':'hidden';
+  var f=document.getElementById('fwdbtn');if(f)f.style.visibility=FWD.length>0?'visible':'hidden';
+}
 function saveHere(){HIST[HIST.length-1].s=snap();}
 
 /* 📣 real-world banner */
@@ -216,10 +259,30 @@ function realBanner(txt,ico){return '<div class="real"><span class="rico">'+(ico
 function title(){
   PH.textContent="";
   SC.innerHTML='<div class="center" style="padding:26px 0 6px"><div style="font-size:54px">🔍</div>'
-    +'<p class="big" style="margin:10px 0 8px;color:#c14d77">サインさがし</p>'
+    +'<p class="big" style="margin:10px 0 8px;color:#c06a86">サインさがし</p>'
     +'<p class="sub">患者さんの体のサインを見つけて、<br>楽にしてあげよう！</p></div>';
   FT.innerHTML="";
-  FT.appendChild(mkbtn("看護師スタート！",function(){go('observe');},true));
+  FT.appendChild(mkbtn("看護師スタート！",function(){go('wonder');},true));
+}
+
+/* ============ 新画面①: なんでだるいんだろう…？（口頭で考える） ============ */
+function wonder(){
+  PH.textContent="はじめに";
+  SC.innerHTML=sceneImg('scene_naze.png','🤔')
+    +'<p class="lead">なんでだるいんだろう…？</p>'
+    +'<p class="sub">'+pn()+'は「なんだかだるい」と言っています。<br>なぜだと思う？<br><b>思ったことを、声に出して言ってみよう！</b></p>';
+  FT.innerHTML="";
+  FT.appendChild(mkbtn("よし、調べてみる！",function(){go('jingi');},true));
+}
+
+/* ============ 新画面②: 看護師の神器 ============ */
+function jingi(){
+  PH.textContent="はじめに";
+  SC.innerHTML=sceneImg('scene_jingi.png','✨')
+    +'<p class="lead">看護師の神器を使おう！</p>'
+    +'<p class="sub">看護師さんには、患者さんの小さなサインを<br>見つけるための道具があります。<br>これを使って、'+pn()+'を調べてみよう！</p>';
+  FT.innerHTML="";
+  FT.appendChild(mkbtn("神器を使う！",function(){go('observe');},true));
 }
 
 /* ============ 画面1: observation hub ============ */
@@ -231,7 +294,7 @@ function obsCheckLabel(o){
     var word=(o.id==="temp")?(j==="hi"?"熱あり":"熱なし"):(j==="hi"?"大丈夫":"低い");
     return "✓ "+v+vd.unit+"・"+word;
   }
-  if(o.type==="record"){
+  if(o.type==="record"||o.type==="belly"){
     if(signs[o.id])return "🔎 サイン！";
     return "✓ いつも通り";
   }
@@ -245,19 +308,20 @@ function observe(){
     +'<div class="obsgrid">'
     +CFG.observations.map(function(o){
       var cls='obs'+(obsDone[o.id]?(signs[o.id]?' sign':' done'):'');
-      return '<div class="'+cls+'" data-id="'+o.id+'"><span class="oico">'+o.ico+'</span>'
+      return '<div class="'+cls+'" data-id="'+o.id+'">'+iconImg('icon_'+o.id+'.png',o.ico,'oimg')
         +'<span class="onm">'+o.label+'</span><div class="ochk">'+obsCheckLabel(o)+'</div></div>';
     }).join('')+'</div>'
-    +(signCount()>0?'<div class="signct">🔎 見つけたサイン：'+[signs.meal?'ごはん':null,signs.stool?'うんち':null].filter(Boolean).join('・')+'</div>':'')
+    +(signCount()>0?'<div class="signct">🔎 見つけたサイン：'+[signs.meal?'ごはん':null,signs.stool?'うんち':null,signs.belly?'おなかの音':null].filter(Boolean).join('・')+'</div>':'')
     +(bothVitalsOk&&signCount()===0?'<p class="note">熱も酸素も大丈夫。<br>…じゃあ、何が違うんだろう？</p>':'');
   FT.innerHTML="";
-  /* いつ考えはじめるかは子どもが決める（2つそろったら強制終了、はしない） */
+  /* いつ考えはじめるかは子どもが決める（そろったら強制終了、はしない） */
   if(signCount()>=1)FT.appendChild(mkbtn(pn()+'がだるい理由を考える',function(){go('insight');},true));
   Array.prototype.forEach.call(document.querySelectorAll('.obs'),function(el){
     el.onclick=function(){
       var o=obsById(el.dataset.id);
       if(o.type==="vital"){curVital=o.id;go('vital');}
       else if(o.type==="face"){go('facePick');}
+      else if(o.type==="belly"){go('belly');}
       else{curCmp=o.id;go('cmp');}
     };
   });
@@ -298,6 +362,29 @@ function renderFaceFooter(){
   }
 }
 
+/* ============ おなかの音: 聴診器で聞く（リアル行動 → サイン） ============ */
+function belly(){
+  PH.textContent="1 / 6 ・ 観察";
+  SC.innerHTML='<p class="lead">🩺 おなかの音</p>'
+    +realBanner('聴診器で、おなかの音を聞いてみよう')
+    +'<p class="cmpmsg" id="bmsg"></p>';
+  FT.innerHTML="";
+  if(obsDone.belly){
+    document.getElementById('bmsg').innerHTML="🔎 グルグル…という音が、あまり聞こえない";
+    FT.appendChild(mkbtn("観察に戻る",function(){go('observe');},true));
+    return;
+  }
+  FT.appendChild(mkbtn("聞いてみた",function(){
+    signs.belly=true;obsDone.belly=true;saveHere();
+    /* 結果は事実だけ伝える（意味づけはしない） */
+    document.getElementById('bmsg').innerHTML="🔎 グルグル…という音が、<b>あまり聞こえない</b>";
+    var p=document.createElement('div');p.className='pop';p.textContent="🔎 サイン発見！";
+    SC.appendChild(p);setTimeout(function(){p.remove();},900);
+    FT.innerHTML="";
+    FT.appendChild(mkbtn("観察に戻る",function(){go('observe');},true));
+  },true));
+}
+
 /* ============ バイタル: 実測 → 数字を入力 → 子どもが判定を選ぶ ============ */
 function vital(){
   var vd=CFG.vitals[curVital];
@@ -315,7 +402,6 @@ function askJudge(vd){
   if(isNaN(v)){vj.textContent="数を入れてね";return;}
   if(v<vd.plaus[0]||v>vd.plaus[1]){vj.textContent="あれ？ 不思議な数だ。もう一度測ってみよう";el.value="";return;}
   vitVals[curVital]=v;saveHere();
-  /* the child reads the number and judges it (アプリは答えを先に言わない) */
   SC.innerHTML='<p class="lead">'+vd.ico+' '+vd.nm+'</p>'
     +'<div class="vshow">'+v+vd.unit+'</div>'
     +'<p class="sub">測った数は… どっちかな？</p>'
@@ -334,15 +420,13 @@ function pickJudge(vd,choice,correct){
   FT.appendChild(mkbtn("観察に戻る",function(){go('observe');},true));
 }
 
-/* ============ 記録くらべ: 1項目ずつ・絵で比べる ============ */
+/* ============ 記録くらべ: 1項目ずつ・絵で比べる（ヒントは出さない） ============ */
 function panelHTML(cls,head,rows,cap){
   return '<div class="panel '+cls+'"><div class="phead">'+head+'</div><div class="pbody">'
     +rows.map(function(r){return '<div class="prow"><span class="plbl">'+r[0]+'</span><span class="pico">'+r[1]+'</span></div>';}).join('')
     +'<div class="pcap">'+cap+'</div></div></div>';
 }
 function weekHTML(r,revealed){
-  /* 1-week strip: 💩=出た日 ❌=出ていない日。
-     ❌のハイライトは正解のあとだけ（数えるのは子ども自身＝主体的な気づき） */
   return '<div class="week">'
     +r.week.map(function(d){
       var miss=(d[1]==="❌")&&revealed;
@@ -360,14 +444,12 @@ function cmp(){
   FT.innerHTML="";
   var m=document.getElementById('cmsg');
   if(obsDone[curCmp]){
-    /* already judged: show the result and let the child move on */
     m.innerHTML=signs[curCmp]?("🔎 "+r.found):"ここはいつも通りだったね";
     FT.appendChild(mkbtn("観察に戻る",function(){go('observe');},true));
     return;
   }
   if(r.week){
-    /* the child counts the ❌ days and answers the number themselves */
-    m.innerHTML='<span style="color:#c14d77">'+r.q+'</span>';
+    m.innerHTML='<span style="color:#c06a86">'+r.q+'</span>';
     var row=document.createElement('div');row.className='btnrow';
     [1,2,3,4].forEach(function(n){
       row.appendChild(mkbtn(n+"日",function(){pickDays(r,n);}));
@@ -383,7 +465,6 @@ function cmp(){
 function pickDays(r,n){
   var m=document.getElementById('cmsg');
   if(n!==r.answer){m.innerHTML=r.qhint;return;}
-  /* correct count → sign found, reveal the ❌ streak */
   signs[curCmp]=true;obsDone[curCmp]=true;saveHere();
   cmp();
   var p=document.createElement('div');p.className='pop';p.textContent="🔎 サイン発見！";
@@ -393,7 +474,6 @@ function pickDays(r,n){
 function judgeCmp(r,saidDiff){
   var m=document.getElementById('cmsg');
   if(r.diff&&saidDiff){
-    /* sign found! */
     signs[curCmp]=true;obsDone[curCmp]=true;saveHere();
     var p=document.createElement('div');p.className='pop';p.textContent="🔎 サイン発見！";
     SC.appendChild(p);
@@ -413,31 +493,25 @@ function judgeCmp(r,saidDiff){
   }
 }
 
-/* ============ 画面4: 気づき — 仮説は子どもが選ぶ（アプリは答えを言わない） ============ */
+/* ============ 画面4: 気づき — 3つの仮説から子どもが選ぶ ============ */
 var HYP=[
-  {id:"stool",ico:"💩",label:"おなかにうんちがたまって、苦しいのかも"},
-  {id:"fever",ico:"🔥",label:"熱があるのかも"},
-  {id:"oxy",  ico:"💨",label:"酸素が足りないのかも"},
-  {id:"sleep",ico:"😴",label:"夜に眠れていないのかも"},
-  {id:"water",ico:"💧",label:"お水が足りていないのかも"}
+  {id:"a",ico:"💩",label:"おなかにうんちがたまって、苦しくてごはんが食べられないのかも"},
+  {id:"b",ico:"🤧",label:"かぜをひいて、熱があるのかも"},
+  {id:"c",ico:"😴",label:"眠れていなくて、疲れているのかも"}
 ];
-function findingsHTML(){
-  /* 子どもが自分で集めた材料だけを並べる */
-  var f=[];
-  if(Object.keys(faceSel).length>0)f.push('😊 顔：'+CFG.faces.filter(function(x){return faceSel[x.id];}).map(function(x){return x.label;}).join('・'));
-  if(vitVals.temp!=null)f.push('🌡 体温 '+vitVals.temp+'℃（'+(vitJudge.temp==='hi'?'熱あり':'熱なし')+'）');
-  if(vitVals.spo2!=null)f.push('💨 酸素 '+vitVals.spo2+'%（'+(vitJudge.spo2==='hi'?'大丈夫':'低い')+'）');
-  if(signs.meal)f.push('🍚 ごはんを少ししか食べてない');
-  if(signs.stool)f.push('💩 うんちが3日出ていない');
-  if(obsDone.water&&!signs.water)f.push('💧 お水：いつも通り');
-  if(obsDone.sleep&&!signs.sleep)f.push('😴 眠り：いつも通り');
-  return '<div class="signcard" style="font-size:12.5px;line-height:1.9;text-align:left">'+f.join('<br>')+'</div>';
+function foundSignsHTML(){
+  var lines=[];
+  if(signs.meal)lines.push('🍚 ごはんを少ししか食べていない');
+  if(signs.stool)lines.push('💩 うんちが3日出ていない');
+  if(signs.belly)lines.push('🩺 おなかのグルグル音が、あまり聞こえない');
+  return '<div class="signcard">'+lines.join('<br>＋<br>')+'</div>';
 }
 function insight(){
   PH.textContent="4 / 6 ・ 気づき";
-  SC.innerHTML='<p class="lead" style="font-size:15px">観察で分かったこと</p>'
-    +findingsHTML()
-    +'<p class="lead" style="font-size:14.5px">'+pn()+'が「だるい」のは、<br>どうしてだと思う？</p>'
+  var full=(signs.meal&&signs.stool);
+  SC.innerHTML='<p class="lead">'+(full?'✨ サインがそろった！':'🔎 見つけたサイン')+'</p>'
+    +foundSignsHTML()
+    +'<p class="lead" style="font-size:14.5px">'+pn()+'が「だるい」のは、<br>なぜだと思う？</p>'
     +'<div class="caregrid one">'
     +HYP.map(function(h){
       return '<div class="care hyp" data-id="'+h.id+'"><div style="display:flex;align-items:center;gap:9px;text-align:left"><span style="font-size:22px">'+h.ico+'</span><span class="cnm">'+h.label+'</span></div></div>';
@@ -449,31 +523,26 @@ function insight(){
     el.onclick=function(){pickHyp(el.dataset.id);};
   });
 }
-/* 選んだ仮説を、子ども自身が集めたデータで確かめる（正解/不正解とは言わない） */
+/* 選んだ仮説には、子ども自身が集めたデータで返す（×や赤は使わない・選び直し自由） */
 function pickHyp(id){
+  if(firstHyp==null){
+    firstHyp=id;saveHere();
+    console.log('[サインさがし] 最初に選んだ仮説: '+id+'（'+HYP.filter(function(h){return h.id===id;})[0].label+'）');
+  }
   var m=document.getElementById('hmsg');
   function backFooter(){FT.innerHTML="";FT.appendChild(mkbtn("観察に戻って確かめる",function(){go('observe');},true));}
-  if(id==="fever"){
-    if(vitVals.temp==null){m.innerHTML="体温はまだ測ってないね。<br>測って確かめてみよう！";backFooter();}
+  if(id==="b"){
+    if(vitVals.temp==null){m.innerHTML="熱はまだ測っていないね。<br>測って確かめてみよう！";backFooter();}
     else if(vitJudge.temp==='hi'){m.innerHTML="確かに熱があったね。<br>先生にも相談してみよう";}
-    else{m.innerHTML="体温は "+vitVals.temp+"℃。<br>熱はなかったよね";}
-  }else if(id==="oxy"){
-    if(vitVals.spo2==null){m.innerHTML="酸素はまだ測ってないね。<br>測って確かめてみよう！";backFooter();}
-    else if(vitJudge.spo2==='lo'){m.innerHTML="確かに酸素が低かったね。<br>先生にも相談してみよう";}
-    else{m.innerHTML="酸素は "+vitVals.spo2+"%で大丈夫だったよね";}
-  }else if(id==="sleep"){
-    if(!obsDone.sleep){m.innerHTML="眠りの記録はまだ見てないね。<br>見て確かめてみよう！";backFooter();}
-    else{m.innerHTML="記録では、ぐっすり眠れていたよね";}
-  }else if(id==="water"){
-    if(!obsDone.water){m.innerHTML="お水の記録はまだ見てないね。<br>見て確かめてみよう！";backFooter();}
-    else{m.innerHTML="お水はいつも通り飲めていたよね";}
-  }else if(id==="stool"){
+    else{m.innerHTML="でも、熱はさっき測ったら<br>いつも通りだったね。もう一度考えてみよう";}
+  }else if(id==="c"){
+    if(!obsDone.sleep){m.innerHTML="眠りの記録はまだ見ていないね。<br>見て確かめてみよう！";backFooter();}
+    else{m.innerHTML="でも、記録では眠れていたね。<br>もう一度考えてみよう";}
+  }else if(id==="a"){
     if(!signs.stool){m.innerHTML="うんちの記録はもう見たかな？<br>見て確かめてみよう！";backFooter();}
     else{
       m.innerHTML="";
-      SC.insertAdjacentHTML('beforeend','<div class="insight" style="margin-top:4px">'
-        +(signs.meal?'💩 うんちが3日出ていない ＋ 🍚 ごはんも食べられない…<br>':'💩 うんちが3日出ていない…<br>')
-        +'<b>つじつまが合うね！ '+pn()+'に聞いてみたら「おなかが張って苦しい」って！</b></div>');
+      SC.insertAdjacentHTML('beforeend','<div class="insight" style="margin-top:4px">そのとおりかも！<br>おなかにうんちがたまって、苦しくて<br>ごはんが食べられないのかもしれない。<br><b>'+pn()+'の「だるい」の理由、見つけたね</b></div>');
       FT.innerHTML="";
       FT.appendChild(mkbtn("楽にしてあげる方法を考える",function(){go('care');},true));
     }
@@ -487,7 +556,7 @@ function care(){
     +'<p class="sub">いくつでも選んでいい</p>'
     +'<div class="caregrid">'
     +CFG.cares.map(function(c){
-      return '<div class="care'+(caresSel[c.id]?' sel':'')+'" data-id="'+c.id+'"><span class="cico">'+c.ico+'</span><span class="cnm">'+c.label+'</span></div>';
+      return '<div class="care'+(caresSel[c.id]?' sel':'')+'" data-id="'+c.id+'">'+iconImg('care_'+c.id+'.png',c.ico,'cimg')+'<span class="cnm">'+c.label+'</span></div>';
     }).join('')+'</div>';
   FT.innerHTML="";
   renderCareFooter();
@@ -514,42 +583,66 @@ function careReal(){
   SC.innerHTML=realBanner("選んだお世話を、本物の手でやってみよう！")
     +'<div class="reallist">'
     +chosen.map(function(c){
-      return '<div class="realitem"><span class="rico2">'+c.ico+'</span><div class="rtx">'+c.label+'<small>'+c.real+'</small></div></div>';
+      return '<div class="realitem">'+iconImg('care_'+c.id+'.png',c.ico,'rimg')+'<div class="rtx">'+c.label+'<small>'+c.real+'</small></div></div>';
     }).join('')+'</div>';
   FT.innerHTML="";
   FT.appendChild(mkbtn("お世話終わった！",function(){go('reaction');},true));
 }
 function reaction(){
   PH.textContent="5 / 6 ・ お世話";
-  SC.innerHTML='<div class="center"><div class="face">😌</div>'
-    +'<p class="lead">'+pn()+'：</p>'
-    +'<p class="sub" style="font-size:14px">「……ふう。なんだか楽になったわ。<br><b style="color:#c14d77">ありがとう、看護師さん</b>」</p></div>';
+  SC.innerHTML=sceneImg('scene_arigato.png','😌')
+    +'<div class="center"><p class="lead">'+pn()+'：</p>'
+    +'<p class="sub" style="font-size:14px">「……ふう。なんだか楽になったわ。<br><b style="color:#c06a86">ありがとう、看護師さん</b>」</p></div>';
   FT.innerHTML="";
   FT.appendChild(mkbtn("今日の看護記録を書く",function(){go('record');},true));
 }
 
-/* ============ 画面6: 看護記録 (タップ穴埋め・選択肢の並びはランダム) ============ */
-var RECDEF=[
-  {k:"a",ol:"様子は？",o1:"だるい",o2:"元気",ok:"だるい",hint:"患者さんの最初の言葉を思い出してみよう"},
-  {k:"b",ol:"ごはんは？",o1:"食べられていなかった",o2:"たくさん食べていた",ok:"食べられていなかった",hint:"今日のごはんの記録を思い出してみよう"},
-  {k:"c",ol:"うんちは？",o1:"3日出ていない",o2:"毎日出ている",ok:"3日出ていない",hint:"1週間の記録を思い出してみよう"},
-  {k:"d",ol:"おなかをどうした？",o1:"温める",o2:"冷やす",ok:"温める",hint:"タオルでどうしてあげたか思い出してみよう"},
-  {k:"e",ol:"どうなった？",o1:"楽になった",o2:"変わらなかった",ok:"楽になった",hint:"お世話のあとの患者さんの言葉を思い出してみよう"}
-];
+/* ============ 画面6: 看護記録 ============
+   実際に見つけたサイン・実際にやったお世話に合わせて文と設問を組み立てる。
+   選択肢の並びはランダム（正解が左に固定されない）。 */
+function careShort(c){return c.label.replace(/（.+?）/,'');}
+function buildRecDefs(){
+  var defs=[];
+  defs.push({k:"a",ol:"様子は？",ok:"だるい",ng:"元気",
+    pre:"患者さんは ",post:" 様子だった。",
+    hint:"患者さんの最初の言葉を思い出してみよう"});
+  var obsParts=[];
+  if(signs.meal)obsParts.push({k:"m",ol:"ごはんは？",ok:"食べられていなかった",ng:"たくさん食べていた",
+    pre:"ごはんが ",post:"。",hint:"今日のごはんの記録を思い出してみよう"});
+  if(signs.stool)obsParts.push({k:"s",ol:"うんちは？",ok:"3日出ていない",ng:"毎日出ている",
+    pre:"うんちが ",post:" ことに気づいた。",hint:"1週間の記録を思い出してみよう"});
+  if(signs.belly)obsParts.push({k:"bl",ol:"おなかの音は？",ok:"あまり聞こえなかった",ng:"よく聞こえていた",
+    pre:"おなかの音が ",post:"。",hint:"聴診器で聞いた音を思い出してみよう"});
+  if(obsParts.length)obsParts[0].pre="観察すると、"+obsParts[0].pre;
+  defs=defs.concat(obsParts);
+  /* お世話：実際に選んだものが正解、選ばなかったものが誤答 */
+  var chosen=CFG.cares.filter(function(c){return caresSel[c.id];});
+  var notChosen=CFG.cares.filter(function(c){return !caresSel[c.id];});
+  defs.push({k:"d",ol:"どんなお世話をした？",
+    ok:chosen.length?careShort(chosen[0]):"お世話をする",
+    ng:notChosen.length?careShort(notChosen[0]):"注射をする",
+    pre:"",post:" などのお世話をして、",
+    hint:"自分がやったお世話を思い出してみよう"});
+  defs.push({k:"e",ol:"どうなった？",ok:"楽になった",ng:"変わらなかった",
+    pre:"患者さんは ",post:"。",
+    hint:"お世話のあとの患者さんの言葉を思い出してみよう"});
+  return defs;
+}
 function blank(val){return '<span class="blank'+(val?' filled':'')+'">'+(val||"？？？")+'</span>';}
 function record(){
   PH.textContent="6 / 6 ・ 看護記録";
-  var open=RECDEF.filter(function(d){return !rec[d.k];})[0];
+  var defs=buildRecDefs();
+  var open=defs.filter(function(d){return !rec[d.k];})[0];
+  var sentence=defs.map(function(d){return d.pre+blank(rec[d.k])+d.post;}).join('');
   var optHTML='';
   if(open){
-    /* 正解が左に固定されないよう、表示順をランダムに */
-    var opts=[open.o1,open.o2];
+    var opts=[open.ok,open.ng];
     if(Math.random()<0.5)opts.reverse();
     optHTML='<div class="opts"><div class="ol">'+open.ol+'</div><div class="optrow">'
       +'<button class="btn" id="ob0">'+opts[0]+'</button><button class="btn" id="ob1">'+opts[1]+'</button></div></div>';
   }
   SC.innerHTML='<p class="lead" style="font-size:15px">今日の看護記録を書こう</p>'
-    +'<div class="sentence">患者さんは '+blank(rec.a)+' 様子だった。観察すると、ごはんが '+blank(rec.b)+'。記録を比べると、うんちが '+blank(rec.c)+' ことに気づいた。おなかを '+blank(rec.d)+' などのお世話をして、患者さんは '+blank(rec.e)+'。</div>'
+    +'<div class="sentence">'+sentence+'</div>'
     +optHTML
     +'<p class="hint" id="rh"></p>';
   FT.innerHTML="";
@@ -569,9 +662,13 @@ function pickRec(d,val){
 /* ============ done ============ */
 function done(){
   PH.textContent="完成";
-  SC.innerHTML='<div class="center" style="padding:20px 0"><div style="font-size:50px">🎉</div>'
-    +'<p class="big" style="margin:12px 0 6px;color:#c14d77">サインを見つけて、<br>'+pn()+'を楽にできたね！</p>'
-    +'<div class="insight" style="margin-top:16px;font-size:13.5px">看護師の仕事は、<br><b>毎日そばで見ているから、<br>小さなサインに気づける</b>仕事だよ</div></div>';
+  var fh=firstHyp?HYP.filter(function(h){return h.id===firstHyp;})[0]:null;
+  SC.innerHTML='<div class="center" style="padding:14px 0">'
+    +imgFB('images/badge.png','<div style="font-size:50px">🎉</div>','badgeimg')
+    +'<p class="big" style="margin:12px 0 6px;color:#c06a86">サインを見つけて、<br>'+pn()+'を楽にできたね！</p>'
+    +'<div class="insight" style="margin-top:16px;font-size:13.5px">看護師の仕事は、<br><b>毎日そばで見ているから、<br>小さなサインに気づける</b>仕事だよ</div>'
+    +(fh?'<div class="oplog">記録（運営用）：最初に選んだ考え = '+fh.id+'（'+fh.label+'）</div>':'')
+    +'</div>';
   FT.innerHTML="";
   FT.appendChild(mkbtn("もう一度遊ぶ",function(){resetAll();HIST=[];go('title');}));
 }
